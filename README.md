@@ -2,6 +2,8 @@
 
 Locks your screen when you walk away and forget to.
 
+**PoC** This is a Proof of Concept. Use at your own risk.
+
 A small Python program watches your webcam. Every 3 seconds it takes one picture and looks for a face.
 If it sees none for 30 seconds, it locks the screen. While the screen is locked it does not touch the
 camera; it starts again after you unlock.
@@ -14,7 +16,8 @@ It is deliberately simple: one Python file, one dependency (OpenCV), no model do
 background services, no root. It is also cheap: about 2% of one CPU core while watching (measured on
 an 8-core laptop with a 640x480 USB webcam), and the camera is only opened for about a second per check.
 
-**PoC** This is a Proof of Concept. Use at your own risk.
+There is also a Zig port in [`zig/`](zig/README.md): one 300 KB binary, no Python, no OpenCV, about half
+the CPU and about 1/20 of the memory (measured, see there).
 
 ## Requirements
 

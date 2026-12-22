@@ -64,6 +64,19 @@ bad targets (0, 33, /dev/video99 exit 1), `--list-cameras`, and a **simulated** 
 (`video_devices` monkeypatched): logs `no usable camera found`, no lock, then `camera is back`. That also covers the
 previously unverified recovery path, but not a real unplug. **Not tested:** two real cameras, an IR camera.
 
+## Zig port (2026-12-22, user request)
+
+`zig/` holds a rebuild of `liveness.py` in Zig 0.17.1 (installed to `~/.local/opt/zig-x86_64-linux-0.17.1`,
+symlinked as `~/.local/bin/zig`; tarball checksum verified). Same options, log lines and loop; see `zig/README.md`.
+It has its own Haar cascade detector (port of OpenCV's `detectMultiScale`) and raw V4L2 capture (YUYV only).
+Verified: unit tests (`zig build test`, also `-Doptimize=safe`); detector parity with cv2 on 68 images (same
+face/no-face on all, raw windows identical on 58); `--list-cameras` output identical; lock / wait / unlock / resume
+cycle and no-lock-with-face against a mock `dbus-send`; bad `--camera` values exit 1.
+**Not verified:** a real lock via D-Bus (the screen was locked/unlocked by the user during the session), the camera
+recovery path, cameras without YUYV (MJPEG-only cameras are reported unusable: a gap versus OpenCV), long-term reliability.
+Benchmark (steady state, default 3 s interval): Python 2.1-2.3% of a core / 67 MB RSS; Zig 1.0-1.1% / 2.9 MB (glibc)
+or 1.1% / 1.2 MB (musl static). Details and caveats in `zig/README.md`.
+
 ## Environment facts
 
 - Debian, kernel 7.3.8, KDE Plasma (version not checked; run `plasmashell --version`), Python 3.14.10, `uv` available.

@@ -1,0 +1,14 @@
+.{
+    .name = .liveness,
+    .version = "0.1.0",
+    .fingerprint = 0x281af602a6192db7,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "tools",
+        "data",
+    },
+}
