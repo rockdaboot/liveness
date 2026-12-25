@@ -1,5 +1,0 @@
-# Automatically added by dh_installsystemduser/14.5
-if [ "$1" = "purge" ]; then
-	deb-systemd-helper --user purge 'liveness.service' >/dev/null || true
-fi
-# End automatically added section
