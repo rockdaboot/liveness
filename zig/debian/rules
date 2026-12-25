@@ -1,0 +1,38 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+# Zig is not in Debian: use the one in PATH, or the one named by $ZIG.
+ZIG ?= zig
+ZIG_TARGET = $(DEB_HOST_GNU_CPU)-linux-gnu
+
+# Keep every Zig cache inside the build tree (the build must not write to $HOME).
+export ZIG_GLOBAL_CACHE_DIR = $(CURDIR)/.zig-cache/global
+# Giving -Dtarget explicitly selects a baseline CPU, not the build machine's.
+ZIG_BUILD = $(ZIG) build -Dtarget=$(ZIG_TARGET) --cache-dir $(CURDIR)/.zig-cache/local
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	@command -v $(ZIG) >/dev/null || { \
+	  echo "error: Zig 0.17.1 is required to build this package and was not found." >&2; \
+	  echo "       Install it from https://ziglang.org/download/ and put it in PATH," >&2; \
+	  echo "       or run: ZIG=/path/to/zig dpkg-buildpackage ..." >&2; \
+	  exit 1; }
+	@echo "building with Zig $$($(ZIG) version) for $(ZIG_TARGET)"
+
+override_dh_auto_build:
+	$(ZIG_BUILD)
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(ZIG_BUILD) test
+endif
+
+# Only the liveness binary is shipped (see liveness.install), not the developer tool detect-pgm.
+override_dh_auto_install:
+	$(ZIG_BUILD) --prefix $(CURDIR)/debian/tmp/usr
+
+override_dh_auto_clean:
+	$(RM) -r .zig-cache zig-out

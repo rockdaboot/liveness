@@ -1,0 +1,6 @@
+liveness (0.1.0) unstable; urgency=medium
+
+  * Initial Debian package of the Zig port, with a systemd user service
+    that starts it with the graphical session.
+
+ -- Tim Rühsen <tim.ruehsen@gmx.de>  Fri, 25 Dec 2026 18:24:37 +0100

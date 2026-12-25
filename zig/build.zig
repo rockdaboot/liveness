@@ -37,6 +37,8 @@ pub fn build(b: *std.Build) void {
             .imports = &.{.{ .name = "detect", .module = detect }},
         }),
     });
+    // A long-running program that parses camera data: position-independent, as distributions expect.
+    exe.pie = true;
     b.installArtifact(exe);
 
     // Developer tool: run the detector on a PGM image, to compare it with OpenCV.

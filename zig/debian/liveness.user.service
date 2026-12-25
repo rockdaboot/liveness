@@ -1,0 +1,24 @@
+[Unit]
+Description=Lock the screen when the webcam sees no face
+Documentation=man:liveness(1) https://github.com/rockdaboot/liveness
+# Needs the session bus and the screen locker, so it belongs to the graphical
+# session: it starts when that session does (at boot with automatic login, after
+# login otherwise) and stops when it ends.
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionUser=!root
+
+[Service]
+ExecStart=/usr/bin/liveness
+# liveness exits at start-up if there is no usable camera or the lock state cannot
+# be queried (for example because the camera is not enumerated yet). Try again later.
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=graphical-session.target

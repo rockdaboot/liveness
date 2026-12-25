@@ -4,3 +4,15 @@ __pycache__/
 # Zig build output
 zig/.zig-cache/
 zig/zig-out/
+
+# Debian package build (zig/debian/ is the packaging; these are its outputs)
+*.deb
+*.buildinfo
+*.changes
+zig/debian/.debhelper/
+zig/debian/tmp/
+zig/debian/liveness/
+zig/debian/files
+zig/debian/*.substvars
+zig/debian/*.debhelper.log
+zig/debian/debhelper-build-stamp

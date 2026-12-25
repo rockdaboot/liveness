@@ -26,6 +26,52 @@ zig-out/bin/liveness --timeout 5 --lock-cmd 'echo would lock'
 zig-out/bin/liveness
 ```
 
+## Debian package and systemd service
+
+`debian/` holds the packaging. It builds one binary package, `liveness` (amd64), containing
+`/usr/bin/liveness`, a man page, and a systemd **user** service, `liveness.service`.
+
+```sh
+sudo apt install build-essential debhelper   # dpkg-buildpackage and debhelper
+cd zig                                 # the source root is zig/, not the repository root
+dpkg-buildpackage -us -uc -b           # unsigned, binary only; takes about 80 s with the tests
+sudo apt install ../liveness_0.1.0_amd64.deb
+```
+
+The `.deb` (and the `.buildinfo` and `.changes` files) are written to the directory above `zig/`, the
+repository root. Zig 0.17.1 is not packaged in Debian, so it is not in `Build-Depends`: `debian/rules`
+uses the `zig` found in `PATH`, or the one named by `ZIG` (`ZIG=~/.local/bin/zig dpkg-buildpackage ...`),
+and stops with a message if there is none. The build targets `x86_64-linux-gnu` with Zig's baseline CPU
+(not the build machine's), keeps all Zig caches in `zig/.zig-cache/`, runs `zig build test` (skipped with
+`DEB_BUILD_OPTIONS=nocheck`) and links against glibc (`libc6 >= 2.16`). Only amd64 is built and
+tested.
+
+**The service is a user service because liveness needs the user's session.** It talks to the session D-Bus
+and the screen locker, which exist only after login, so a system service started at boot could neither
+query nor lock anything. The unit is `WantedBy=graphical-session.target`: it starts with the desktop
+session (at boot with automatic login, right after login otherwise) and stops with it. The package enables
+it for every user (a symlink in `/etc/systemd/user/graphical-session.target.wants/`); users stay in control:
+
+```sh
+systemctl --user status liveness           # is it running, and what did it log
+journalctl --user -u liveness -f           # follow the log
+systemctl --user disable --now liveness    # turn it off for yourself
+systemctl --user edit --full liveness      # change the options (the ExecStart line)
+```
+
+Things to know:
+
+* **It watches the camera of every user who logs in to a graphical session**, because of the global
+  enable. To package it disabled instead, add `--no-enable` to `dh_installsystemduser` in `debian/rules`.
+* The user needs access to the camera, normally membership in the `video` group
+  (`sudo adduser $USER video`, then log in again). Without it the service fails at start-up, as the
+  program does when run by hand.
+* It exits at start-up when no camera works or the lock state cannot be queried; the unit restarts it
+  every 30 s (`Restart=on-failure`), so a camera that appears late is picked up. On a machine without a
+  usable camera this is an endless, harmless loop of one log line per attempt.
+* Installing or upgrading the package does not start the service in the running session; log in again
+  or `systemctl --user start liveness`.
+
 ## How it differs from the Python version
 
 * **No OpenCV.** The Haar cascade detector (`src/detect.zig`) is a port of the parts of OpenCV's

@@ -17,7 +17,8 @@ background services, no root. It is also cheap: about 2% of one CPU core while w
 an 8-core laptop with a 640x480 USB webcam), and the camera is only opened for about a second per check.
 
 There is also a Zig port in [`zig/`](zig/README.md): one 300 KB binary, no Python, no OpenCV, about half
-the CPU and about 1/20 of the memory (measured, see there).
+the CPU and about 1/20 of the memory (measured, see there). It can also be built as a Debian package
+with a systemd user service that starts it with your desktop session.
 
 ## Requirements
 

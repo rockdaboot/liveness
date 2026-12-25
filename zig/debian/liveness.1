@@ -1,0 +1,85 @@
+.TH LIVENESS 1 "2026-12-25" "liveness 0.1.0" "User Commands"
+.SH NAME
+liveness \- lock the screen when the webcam sees no face
+.SH SYNOPSIS
+.B liveness
+.RB [ \-h ]
+.RB [ \-\-camera
+.IR CAMERA ]
+.RB [ \-\-interval
+.IR SECONDS ]
+.RB [ \-\-timeout
+.IR SECONDS ]
+.RB [ \-\-lock\-cmd
+.IR COMMAND ]
+.RB [ \-\-list\-cameras ]
+.SH DESCRIPTION
+Every
+.B \-\-interval
+seconds the camera is opened, one frame is taken and the camera is closed again
+(there is no permanent video stream).
+The frame is checked for a face (detection only, not recognition).
+If no face is seen for
+.B \-\-timeout
+seconds, the lock command is run.
+While the screen is locked the camera is not used and detection is paused until
+the screen is unlocked again.
+.PP
+liveness needs the session D\-Bus and a screen locker that implements
+.B org.freedesktop.ScreenSaver
+(KDE Plasma does), and permission to open the camera, usually membership in the
+.B video
+group.
+It is meant to run in the user's graphical session; the package starts it from a
+systemd user service.
+.PP
+Start\-up fails with a non\-zero exit status if no camera delivers a frame or the lock
+state cannot be queried.
+Once running, a camera that is unavailable is searched for again and never causes a lock.
+Only cameras that deliver uncompressed YUYV are supported.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show a help message and exit.
+.TP
+.BI \-\-camera " CAMERA"
+.B auto
+(the default: the first USB camera that delivers a frame), a number
+.I N
+for
+.IR /dev/video N ,
+or a device path such as
+.IR /dev/v4l/by\-id/... .
+.TP
+.BI \-\-interval " SECONDS"
+Seconds between checks (default 3).
+.TP
+.BI \-\-timeout " SECONDS"
+Seconds without a face before locking (default 30).
+.TP
+.BI \-\-lock\-cmd " COMMAND"
+Shell command that locks the screen (default: the D\-Bus method
+.BR org.freedesktop.ScreenSaver.Lock ,
+called with
+.BR dbus\-send (1)).
+.TP
+.B \-\-list\-cameras
+List the usable cameras and exit.
+.SH SERVICE
+The package installs and enables
+.I /usr/lib/systemd/user/liveness.service
+for all users.
+It starts with the graphical session, after boot if the session is started automatically.
+To change the options, run
+.B systemctl \-\-user edit \-\-full liveness.service
+and edit the
+.B ExecStart
+line.
+To turn it off for the current user:
+.B systemctl \-\-user disable \-\-now liveness.service
+.SH SEE ALSO
+.BR dbus\-send (1),
+.BR systemctl (1),
+.BR systemd.service (5)
+.PP
+.I /usr/share/doc/liveness/README.md

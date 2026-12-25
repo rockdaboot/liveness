@@ -1,0 +1,26 @@
+Source: liveness
+Section: utils
+Priority: optional
+Maintainer: Tim Rühsen <tim.ruehsen@gmx.de>
+# Zig 0.17.1 is not packaged in Debian, so it cannot be listed here; debian/rules
+# looks for it in PATH (or in $ZIG) and stops with an explanation if it is missing.
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/rockdaboot/liveness
+
+Package: liveness
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, dbus-bin | dbus
+Description: lock the screen when the webcam sees no face
+ Every few seconds liveness takes one picture with the webcam and looks for
+ a face (detection only, not recognition). If it sees none for 30 seconds it
+ locks the screen through org.freedesktop.ScreenSaver, as implemented by KDE
+ Plasma. While the screen is locked the camera is not used.
+ .
+ The package installs a systemd user service, enabled for all users, that
+ starts with the graphical session. Users need access to the camera, which
+ on most systems means membership in the "video" group.
+ .
+ This is the Zig port of liveness.py: a single small binary with no Python
+ and no OpenCV.
